@@ -1,294 +1,210 @@
-\# LeadFlow AI
+# LeadFlow AI
 
+**An AI-powered real estate lead management chatbot built with FastAPI, Telegram Bot API, and SQLite.**
 
+LeadFlow AI automates the initial interaction with real estate prospects, captures their property requirements, and manages their journey through a simple CRM pipeline.
 
-AI-powered real estate lead management chatbot built with FastAPI, Telegram Bot API, and SQLite.
+## Overview
 
+LeadFlow AI helps real estate teams automate lead collection and follow-ups. When a prospect sends a message through Telegram, the application processes the message, creates or updates their CRM record, extracts relevant property information, and automatically manages their lead stage.
 
+## Features
 
-\## Overview
+- **Telegram chatbot integration** using Telegram Bot API and webhooks.
+- **Automatic lead creation** from incoming messages.
+- **Duplicate lead prevention** using unique identifiers.
+- **Requirement extraction** to capture property preferences.
+- **Budget extraction** from prospect messages.
+- **Automated CRM stage management**:
+  - `New` – Initial enquiry received.
+  - `Engaged` – Prospect shares property requirements or budget.
+  - `Booked` – Prospect requests a property visit or booking.
+- **Automated booking confirmation** messages.
+- **Persistent lead storage** using SQLite.
+- **REST API endpoints** for lead management.
+- **Interactive API documentation** through FastAPI Swagger UI.
 
+## Tech Stack
 
+| Component | Technology |
+|---|---|
+| Backend | Python, FastAPI |
+| Database | SQLite |
+| ORM | SQLAlchemy |
+| Messaging | Telegram Bot API |
+| HTTP Client | HTTPX |
+| Server | Uvicorn |
+| Configuration | Python-dotenv |
 
-LeadFlow AI automates the initial interaction with real estate prospects, captures their requirements, and manages their journey through a simple CRM pipeline.
-
-
-
-\## Features
-
-
-
-\- Telegram chatbot integration using webhooks.
-
-\- Automatic lead creation from incoming messages.
-
-\- Duplicate lead prevention using unique identifiers.
-
-\- Lead requirement and budget extraction.
-
-\- Automated lead stage management:
-
-&#x20; - New – Initial enquiry received.
-
-&#x20; - Engaged – Prospect shares property requirements.
-
-&#x20; - Booked – Prospect requests a visit or booking.
-
-\- Automated booking confirmation messages.
-
-\- SQLite database for persistent lead storage.
-
-\- FastAPI backend with interactive Swagger documentation.
-
-
-
-\## Tech Stack
-
-
-
-\- \*\*Backend:\*\* Python, FastAPI
-
-\- \*\*Database:\*\* SQLite, SQLAlchemy
-
-\- \*\*Messaging:\*\* Telegram Bot API
-
-\- \*\*HTTP Client:\*\* HTTPX
-
-\- \*\*Server:\*\* Uvicorn
-
-\- \*\*Configuration:\*\* Python dotenv
-
-
-
-\## Architecture
-
-
-
-Telegram User → Telegram Webhook → FastAPI Backend → Chatbot Logic → SQLite CRM → Telegram Response
-
-
-
-The application receives incoming Telegram messages through a webhook, processes the message, updates the CRM database, and sends an automated response.
-
-
-
-\## Project Structure
-
-
+## System Architecture
 
 ```text
-
-leadflow-ai/
-
-├── app/
-
-│   ├── routes/
-
-│   │   ├── leads.py
-
-│   │   ├── chat.py
-
-│   │   ├── telegram.py
-
-│   │   ├── whatsapp.py
-
-│   │   └── twilio.py
-
-│   ├── main.py
-
-│   ├── database.py
-
-│   ├── models.py
-
-│   └── whatsapp.py
-
-├── .env
-
-├── .gitignore
-
-├── requirements.txt
-
-└── README.md
-
+Telegram User
+      |
+      v
+Telegram Bot API
+      |
+      v
+Telegram Webhook
+      |
+      v
+FastAPI Backend
+      |
+      v
+Chatbot Logic
+      |
+      v
+SQLite CRM Database
+      |
+      v
+Automated Telegram Response
 ```
 
+The application receives incoming Telegram messages through a webhook, processes the message using chatbot logic, creates or updates the corresponding CRM record, and sends an automated response.
 
+## Project Structure
 
-\## Setup and Installation
+```text
+leadflow-ai/
+│
+├── app/
+│   ├── routes/
+│   │   ├── __init__.py
+│   │   ├── leads.py
+│   │   ├── chat.py
+│   │   ├── telegram.py
+│   │   ├── whatsapp.py
+│   │   └── twilio.py
+│   │
+│   ├── __init__.py
+│   ├── main.py
+│   ├── database.py
+│   ├── models.py
+│   └── whatsapp.py
+│
+├── .gitignore
+├── requirements.txt
+└── README.md
+```
 
+## Installation and Setup
 
-
-\### 1. Clone the repository
-
-
+### 1. Clone the repository
 
 ```bash
-
-git clone https://github.com/YOUR\_USERNAME/leadflow-ai.git
-
+git clone https://github.com/utkarsh4964-stack/leadflow-ai.git
 cd leadflow-ai
-
 ```
 
+### 2. Create a virtual environment
 
-
-\### 2. Create and activate virtual environment
-
-
-
-Windows:
-
-
+**Windows:**
 
 ```powershell
-
 python -m venv venv
-
-venv\\Scripts\\activate
-
+venv\Scripts\activate
 ```
 
-
-
-\### 3. Install dependencies
-
-
+### 3. Install dependencies
 
 ```bash
-
 pip install -r requirements.txt
-
 ```
 
+### 4. Configure environment variables
 
-
-\### 4. Configure environment variables
-
-
-
-Create a `.env` file in the project root:
-
-
+Create a `.env` file in the root directory:
 
 ```env
-
-TELEGRAM\_BOT\_TOKEN=your\_telegram\_bot\_token
-
+TELEGRAM_BOT_TOKEN=your_telegram_bot_token
 ```
 
+Replace the placeholder with your own Telegram bot token obtained through BotFather.
 
+**Important:** Never upload your `.env` file, bot token, or other credentials to GitHub.
 
-Use your own Telegram bot token. Never commit credentials to GitHub.
-
-
-
-\### 5. Start the application
-
-
+### 5. Start the FastAPI application
 
 ```bash
-
 uvicorn app.main:app --reload
-
 ```
 
+The application will run locally at:
 
+```text
+http://127.0.0.1:8000
+```
 
-\### 6. Open API documentation
+### 6. Access API documentation
 
+Open the following URL in your browser:
 
+```text
+http://127.0.0.1:8000/docs
+```
 
-Visit:
+## Telegram Webhook Configuration
 
+To connect the Telegram bot to the application:
 
+1. Create a Telegram bot using [BotFather](https://t.me/BotFather).
+2. Start the FastAPI application.
+3. Expose the local server using a public HTTPS tunnelling service such as ngrok.
+4. Register the webhook URL with Telegram:
 
-`http://127.0.0.1:8000/docs`
+```text
+https://YOUR_PUBLIC_DOMAIN/telegram/webhook
+```
 
+5. Send a message to your Telegram bot to test the integration.
 
+## CRM Lead Management
 
-\## Telegram Webhook Setup
-
-
-
-1\. Create a Telegram bot using BotFather.
-
-2\. Run the FastAPI application.
-
-3\. Expose the local server using a public HTTPS tunnelling service such as ngrok.
-
-4\. Register the webhook URL:
-
-
-
-`https://YOUR\_PUBLIC\_DOMAIN/telegram/webhook`
-
-
-
-5\. Send a message to your Telegram bot to test the integration.
-
-
-
-\## CRM Lead Stages
-
-
+LeadFlow AI automatically manages prospects through three stages:
 
 | Stage | Description |
-
 |---|---|
+| New | A prospect sends an initial message. |
+| Engaged | A prospect shares property requirements or budget. |
+| Booked | A prospect requests a property visit or booking. |
 
-| New | A new prospect sends an initial message. |
+The application updates the existing lead record as the conversation progresses, rather than creating a new record for every message.
 
-| Engaged | The prospect shares property requirements or budget. |
+## API Endpoints
 
-| Booked | The prospect requests a property visit or booking. |
-
-
-
-\## API Endpoints
-
-
-
-| Method | Endpoint | Purpose |
-
+| Method | Endpoint | Description |
 |---|---|---|
-
 | GET | `/` | Home |
-
 | GET | `/health` | Health check |
-
 | GET | `/leads/` | Retrieve CRM leads |
-
 | POST | `/leads/` | Create a lead |
-
-| PATCH | `/leads/{lead\_id}/stage` | Update lead stage |
-
+| PATCH | `/leads/{lead_id}/stage` | Update lead stage |
 | POST | `/chat/` | Process chatbot messages |
-
 | POST | `/telegram/webhook` | Receive Telegram messages |
-
+| GET | `/whatsapp/webhook` | WhatsApp webhook verification |
+| POST | `/whatsapp/webhook` | Receive WhatsApp webhook events |
 | POST | `/whatsapp/test` | WhatsApp test endpoint |
-
 | POST | `/twilio/webhook` | Twilio webhook |
 
+## Limitations and Future Improvements
 
+- The current chatbot uses rule-based keyword matching rather than advanced natural language understanding.
+- SQLite is suitable for this prototype; PostgreSQL would be more appropriate for production-scale workloads.
+- Telegram is the verified end-to-end messaging integration. WhatsApp-related routes are included, but a complete WhatsApp messaging workflow has not been verified.
+- Future improvements include:
+  - AI-based intent classification.
+  - Automated appointment scheduling.
+  - CRM analytics and reporting.
+  - Multi-agent conversational workflows.
+  - Production deployment and scalability improvements.
 
-\## Limitations and Future Improvements
+## Security
 
+- API credentials are stored in environment variables.
+- The `.env` file is excluded from version control.
+- The local SQLite database and virtual environment are excluded through `.gitignore`.
+- No API keys or private credentials should be committed to the repository.
 
+---
 
-\- The chatbot currently uses rule-based keyword matching rather than advanced natural language understanding.
-
-\- SQLite is suitable for this prototype; PostgreSQL would be a better choice for production workloads.
-
-\- WhatsApp-related routes are included, but the verified end-to-end messaging integration in this project is Telegram.
-
-\- Future improvements include AI-based intent classification, appointment scheduling, CRM analytics, and production-grade deployment.
-
-
-
-\## Security
-
-
-
-API credentials are stored in environment variables and excluded from version control. The local database and virtual environment are also excluded through `.gitignore`.
-
+**Built with Python, FastAPI, and Telegram Bot API.**
