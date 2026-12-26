@@ -49,3 +49,8 @@ app.include_router(chat_router)
 app.include_router(whatsapp_router)
 app.include_router(twilio_router)
 app.include_router(telegram_router)
+
+
+@app.get("/crm", include_in_schema=False)
+def crm():
+    return FileResponse(Path(__file__).parent / "static" / "crm.html")
