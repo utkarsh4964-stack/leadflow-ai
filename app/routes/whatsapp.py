@@ -28,7 +28,7 @@ def verify_webhook(
 ):
     expected_token = os.getenv("WHATSAPP_VERIFY_TOKEN")
 
-    if mode == "subscribe" and verify_token == expected_token and challenge:
+    if expected_token and mode == "subscribe" and verify_token == expected_token and challenge:
         return PlainTextResponse(challenge)
 
     raise HTTPException(status_code=403, detail="Webhook verification failed")
@@ -36,6 +36,9 @@ def verify_webhook(
 
 @router.post("/test")
 def test_whatsapp(data: WhatsAppTestRequest):
+    if os.getenv("ENABLE_WHATSAPP_TEST") != "1":
+        raise HTTPException(status_code=404, detail="Not found")
+
     if not ACCESS_TOKEN or not PHONE_NUMBER_ID:
         raise HTTPException(
             status_code=500,

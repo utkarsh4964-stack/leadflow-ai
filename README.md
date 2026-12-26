@@ -143,6 +143,12 @@ Open the following URL in your browser:
 http://127.0.0.1:8000/docs
 ```
 
+Browser chat demo with live CRM table: `http://127.0.0.1:8000/demo`
+
+Run tests: `python -m pytest`
+
+**LLM replies (optional):** add `GROQ_API_KEY=...` to `.env`. Groq writes the reply; rules still extract details and set the CRM stage, and take over if the API fails.
+
 ## Telegram Webhook Configuration
 
 To connect the Telegram bot to the application:
@@ -188,7 +194,7 @@ The application updates the existing lead record as the conversation progresses,
 
 ## Limitations and Future Improvements
 
-- The current chatbot uses rule-based keyword matching rather than advanced natural language understanding.
+- The current chatbot uses rules for detail extraction and CRM stages; the LLM only writes replies.
 - SQLite is suitable for this prototype; PostgreSQL would be more appropriate for production-scale workloads.
 - Telegram is the verified end-to-end messaging integration. WhatsApp-related routes are included, but a complete WhatsApp messaging workflow has not been verified.
 - Future improvements include:

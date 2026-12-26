@@ -2,8 +2,14 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 
-# Location of our SQLite database
-DATABASE_URL = "sqlite:///./leadflow.db"
+import os
+from pathlib import Path
+
+# SQLite file in the project root, whatever folder the server starts from
+DATABASE_URL = os.getenv(
+    "DATABASE_URL",
+    f"sqlite:///{Path(__file__).resolve().parent.parent / 'leadflow.db'}"
+)
 
 # Create the database engine
 engine = create_engine(

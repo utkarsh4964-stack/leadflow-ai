@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LeadFlow AI demo</title>
+<style>
+body{font:15px system-ui;margin:0;padding:16px;display:flex;flex-wrap:wrap;gap:16px;background:#f4f5f7;color:#111}
+section{background:#fff;border-radius:10px;padding:16px;flex:1 1 340px;min-width:0;overflow-x:auto}
+#log{height:60vh;overflow:auto;display:flex;flex-direction:column;gap:8px}
+#log p{margin:0;padding:8px 12px;border-radius:10px;max-width:80%;background:#eceef1}
+#log p.me{align-self:flex-end;background:#2457d6;color:#fff}
+form{display:flex;gap:8px;margin-top:12px}input{flex:1;padding:10px}button{padding:10px 14px}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ddd;padding:6px;text-align:left}
+</style>
+<section><h2>Chat</h2><div id="log"></div>
+<form id="f"><input id="m" placeholder="Type a message" autocomplete="off" required><button>Send</button><button type="button" id="n">New customer</button></form></section>
+<section><h2>CRM leads</h2><table><thead><tr><th>ID<th>Name<th>Requirement<th>Budget<th>Stage</thead><tbody id="t"></tbody></table></section>
+<script>
+const $=id=>document.getElementById(id);let phone='web_'+Date.now().toString(36);
+function say(text,cls){const p=document.createElement('p');p.textContent=text;p.className=cls||'';$('log').append(p);p.scrollIntoView({block:'nearest'})}
+async function leads(){const r=await fetch('/leads/');if(!r.ok)return;$('t').replaceChildren(...(await r.json()).map(l=>{const tr=document.createElement('tr');for(const v of[l.id,l.name,l.requirement,l.budget,l.stage]){tr.insertCell().textContent=v??'-'}return tr}))}
+$('f').onsubmit=async e=>{e.preventDefault();const message=$('m').value.trim();if(!message)return;$('m').value='';say(message,'me');
+try{const r=await fetch('/chat/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone,message,name:'Web visitor'})});if(!r.ok)throw 0;const d=await r.json();say(d.reply+(d.source==='groq'?'  · AI':'  · rules'));await leads()}catch{say('Server error. Check the terminal.')}};
+$('n').onclick=()=>{phone='web_'+Date.now().toString(36);$('log').replaceChildren()};
+leads();setInterval(leads,3000);
+</script>

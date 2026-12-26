@@ -5,4 +5,4 @@ sqlalchemy
 pydantic
 python-dotenv
 httpx
-groq
+pytest

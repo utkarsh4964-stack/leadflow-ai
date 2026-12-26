@@ -2,7 +2,7 @@
 import os
 import httpx
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends
 from fastapi.responses import PlainTextResponse
 from sqlalchemy.orm import Session
 
@@ -16,13 +16,11 @@ router = APIRouter(
 
 
 @router.post("/webhook")
-async def telegram_webhook(
-    request: Request,
+def telegram_webhook(
+    data: dict,
     db: Session = Depends(get_db)
 ):
     try:
-        data = await request.json()
-
         message_data = data.get("message", {})
         sender = message_data.get("from", {})
         chat_info = message_data.get("chat", {})
@@ -67,5 +65,7 @@ async def telegram_webhook(
         return PlainTextResponse("OK")
 
     except Exception as error:
-        print("Telegram webhook error:", error)
-        return PlainTextResponse("Error", status_code=500)
+        # Log the type only: httpx errors contain the bot token in the URL.
+        # Reply 200 so Telegram does not keep resending the same update.
+        print("Telegram webhook error:", type(error).__name__)
+        return PlainTextResponse("Error")
