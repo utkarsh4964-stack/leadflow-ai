@@ -7,6 +7,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.listings import ASKS, suggest
 from app.llm import groq_reply
 from app.models import Lead
 
@@ -140,7 +141,10 @@ def chat(request: ChatRequest, db: Session = Depends(get_db)):
     db.refresh(lead)
 
     known = f"{lead.requirement or 'nothing yet'}; budget: {lead.budget or 'unknown'}"
-    reply, source = groq_reply(message, known, lead.stage, reply)
+    if ASKS.search(message.lower()) and not is_booking_request(message):
+        reply, source = suggest(details, lead.budget), "rules"
+    else:
+        reply, source = groq_reply(message, known, lead.stage, reply)
 
     return ChatResponse(reply=reply, lead_id=lead.id,
                         stage=lead.stage, source=source)
