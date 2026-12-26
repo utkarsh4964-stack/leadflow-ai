@@ -6,12 +6,12 @@ table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ddd;pad
 .New{color:#2457d6}.Engaged{color:#b26a00}.Booked{color:#14803c;font-weight:700}
 </style>
 <h1>LeadFlow CRM</h1><p id="s"></p>
-<div class="box"><table><thead><tr><th>ID<th>Name<th>Source<th>First message<th>Requirement<th>Budget<th>Stage</thead><tbody id="t"></tbody></table></div>
+<div class="box"><table><thead><tr><th>ID<th>Name<th>Source<th>First message<th>Requirement<th>Budget<th>Stage<th>Last reply<th>Booking<th>Created at</thead><tbody id="t"></tbody></table></div>
 <script>
 async function load(){try{const all=await(await fetch('/leads/')).json();
 document.getElementById('s').textContent=['New','Engaged','Booked'].map(s=>s+': '+all.filter(l=>l.stage===s).length).join('   |   ');
 document.getElementById('t').replaceChildren(...all.map(l=>{const tr=document.createElement('tr');
-for(const v of[l.id,l.name,l.phone.startsWith('telegram_')?'Telegram':'Web',l.first_message,l.requirement,l.budget,l.stage])tr.insertCell().textContent=v??'-';
+for(const v of[l.id,l.name,l.phone.startsWith('telegram_')?'Telegram':'Web',l.first_message,l.requirement,l.budget,l.stage,l.last_reply,l.booking,l.created_at&&new Date(l.created_at+'Z').toLocaleString()])tr.insertCell().textContent=v??'-';
 tr.cells[6].className=l.stage;return tr}))}catch{document.getElementById('s').textContent='Server not reachable'}}
 load();setInterval(load,2000);
 </script>

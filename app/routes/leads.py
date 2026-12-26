@@ -1,4 +1,6 @@
 
+from datetime import datetime
+
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy.orm import Session
@@ -30,6 +32,9 @@ class LeadResponse(BaseModel):
     requirement: str | None
     budget: str | None
     stage: str
+    last_reply: str | None = None
+    booking: str | None = None
+    created_at: datetime | None = None
 
 
 # Data accepted when updating a lead stage

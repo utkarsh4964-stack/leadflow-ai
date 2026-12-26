@@ -1,4 +1,5 @@
 
+import os
 import re
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -40,9 +41,16 @@ LOCATIONS = ["greater noida", "noida", "ghaziabad", "faridabad",
              "gurugram", "gurgaon", "delhi"]
 
 
+BOOK_CALL = re.compile(
+    r"\bbook\b[^.?!]{0,30}\b(call|meeting|demo|zoom|meet|appointment|product|visit|slot)\b"
+    r"|\b(schedule|arrange|set up)\b[^.?!]{0,30}\b(call|meeting|demo|zoom|appointment)\b"
+)
+YES = re.compile(r"^\s*(yes|yeah|yep|sure|ok|okay|haan)( please)?\W*$")
+
+
 def is_booking_request(message: str) -> bool:
     text = message.lower().replace("\u2019", "'")
-    return bool(BOOKING.search(text)) and not NEGATED.search(text)
+    return bool(BOOKING.search(text) or BOOK_CALL.search(text)) and not NEGATED.search(text)
 
 
 def extract_budget(message: str) -> str | None:
@@ -109,6 +117,8 @@ def chat(request: ChatRequest, db: Session = Depends(get_db)):
             lead = db.query(Lead).filter(Lead.phone == phone).one()
             is_new_lead = False
 
+    lead.last_reply = message
+
     # Merge new details into what we already know
     budget = extract_budget(message)
     if budget:
@@ -119,12 +129,18 @@ def chat(request: ChatRequest, db: Session = Depends(get_db)):
     if details:
         lead.requirement = ", ".join(details.values())
 
-    if is_booking_request(message):
+    said_yes = bool(YES.match(message.lower())) and next_question(
+        details, lead.budget).endswith("site visit?")
+
+    if is_booking_request(message) or said_yes:
+        lead.booking = message
         lead.stage = "Booked"
         reply = (
             "Thank you! Your booking request has been received. "
             "Our property team will contact you shortly to confirm your visit."
         )
+        if os.getenv("MEETING_LINK"):
+            reply += f" Meeting link: {os.getenv('MEETING_LINK')}"
     elif lead.stage == "Booked":
         reply = "Noted. Our team will contact you shortly about your booking."
     else:
@@ -141,7 +157,9 @@ def chat(request: ChatRequest, db: Session = Depends(get_db)):
     db.refresh(lead)
 
     known = f"{lead.requirement or 'nothing yet'}; budget: {lead.budget or 'unknown'}"
-    if ASKS.search(message.lower()) and not is_booking_request(message):
+    if lead.booking == message:  # confirmation is fixed text, never rewritten
+        source = "rules"
+    elif ASKS.search(message.lower()):
         reply, source = suggest(details, lead.budget), "rules"
     else:
         reply, source = groq_reply(message, known, lead.stage, reply)

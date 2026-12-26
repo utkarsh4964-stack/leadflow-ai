@@ -18,6 +18,10 @@ class Lead(Base):
 
     budget = Column(String(100), nullable=True)
 
+    last_reply = Column(Text, nullable=True)  # prospect's latest message
+
+    booking = Column(Text, nullable=True)  # what they asked to book, and when
+
     stage = Column(String(20), default="New", nullable=False)
 
     created_at = Column(DateTime, server_default=func.now())
